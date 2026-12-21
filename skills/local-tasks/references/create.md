@@ -1,0 +1,13 @@
+# create
+
+Flags `--solo` and `--non-stop`: see `flags.md`. With `--solo`, never ask the focused questions: write the open ones into `## Open questions`. A task for a conflict with a documented decision or an undecided point becomes a `decision` task, not a `blocked` string. Never start the created task.
+
+Input: an optional topic in the arguments; otherwise the topic of the current conversation.
+
+1. Find out what is being created. Most things are `work`. A question that only the user can answer is a `decision`. Something real that cannot be stated precisely yet is `fog` (ask what would make it worth specifying: that is its trigger). A fog item takes the kind it will have once promoted: a question to answer is `decision`, something to build is `work`. For fog, `type` and `model` are optional; keep `type` when it is known so the intent is not lost, and set both when the item is promoted. An effort made of several decisions is a `map`: hand over to `map.md`. If the conversation does not contain enough for a useful task and the user is there to answer, ask at most three focused questions; whatever stays unanswered (or whenever nobody can be asked) goes into `## Open questions`, never into guesses.
+2. Allocate the id (rule in SKILL.md): list `docs/tasks/*/` and `docs/tasks/archive/*/`, take the highest `n` plus one for this creation event, and pick a unique abbreviation. If this event creates several tasks (a split, a hand-off), they all share that `n`.
+3. Write `docs/tasks/<ID>/task.md` from the template of its kind (`assets/templates.md`). Fill `## Context` with links to `CLAUDE.md`, the project docs and related tasks; keep `## Scope` concrete and `## Done criteria` verifiable; put everything unknown in `## Open questions`. `status: new`, or `fog` with a `trigger`. Set `depends_on` and `parent` where they are known: search the open tasks (titles and summaries) for what this one waits on or belongs to, and say which match you used so the user can correct it. Choose `type` and `model` for work tasks (sonnet by default; the heavy model only for data models and hard design).
+   A fog trigger that hinges on a choice ("until we pick an SMS provider") is better as a `decision` ticket that the trigger points at (`"Z8-SMS-PROVIDER done"`), because then the trigger is machine-checkable and the question is not lost. Offer to create that ticket; with `--solo`, create it.
+4. Format the file if the repo has a formatter, and commit it (`docs(<id>): add task`): on the default branch with a push, or on the task branch when called during `impl` (see `git.md`). Tell the user the id, the path and the open questions; suggest `review` for work, `discuss` for a decision.
+
+Do not implement anything.
