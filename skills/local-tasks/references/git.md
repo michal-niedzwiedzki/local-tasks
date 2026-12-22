@@ -4,7 +4,7 @@ Task state must be visible on the default branch, because `next`, `list` and eve
 
 ## Preflight
 
-Run before every subcommand. With `bun` and the scripts available: `bun <skill>/scripts/task-preflight.ts [--task <id>] [--step impl]` (planning steps expect the default branch; `--step impl` expects the task branch when it exists, otherwise the default branch). It fetches origin and prints JSON; exit 0 go on, 1 fix every problem with `severity: "fix"` as its `hint` says and run it again (at most two repair rounds), 2 stop.
+Run before every subcommand. With `node` (or `bun`) and the scripts available: `node <skill>/scripts/task-preflight.ts [--task <id>] [--step impl]` (planning steps expect the default branch; `--step impl` expects the task branch when it exists, otherwise the default branch). It fetches origin and prints JSON; exit 0 go on, 1 fix every problem with `severity: "fix"` as its `hint` says and run it again (at most two repair rounds), 2 stop.
 
 Without the script, check by hand and fix in the same spirit:
 - `git fetch origin` works and `gh auth status` works (skip the latter when `gh` is not installed and the step needs no GitHub).

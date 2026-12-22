@@ -107,7 +107,7 @@ Dropped work stays visible as `out-of-scope` with a reason, so nobody proposes i
 
 ## Settings
 
-`docs/tasks/CONFIG.md` front matter holds repo-specific settings; every key is optional (template in `assets/CONFIG.md`): `default_branch` (default: from origin/HEAD, else `main`), `check_cmd` (the command to run before finishing, for example `bun run check`; if empty, find the project's own check), `install_cmd` (after pulling), `review_gate` (`none` or `coderabbit`), `required_checks` (CI checks the merge gate waits for). Read it at the start of every subcommand.
+`docs/tasks/CONFIG.md` front matter holds repo-specific settings; every key is optional (template in `assets/CONFIG.md`): `default_branch` (default: from origin/HEAD, else `main`), `check_cmd` (the command to run before finishing, for example `npm run check`; if empty, find the project's own check), `install_cmd` (after pulling), `review_gate` (`none` or `coderabbit`), `required_checks` (CI checks the merge gate waits for). Read it at the start of every subcommand.
 
 ## Rules for every subcommand
 
@@ -121,7 +121,7 @@ Dropped work stays visible as `out-of-scope` with a reason, so nobody proposes i
 
 ## Optional scripts
 
-`scripts/` holds Bun scripts that make the mechanical parts deterministic: `task-next.ts` (frontier, blocked, fog review as JSON), `task-preflight.ts`, `pr-gate.ts` (merge verdict), `usage-gate.ts` and `statusline.ts` (plan usage), `task-loop.ts` (unattended runs). They are accelerators, not requirements. Before using one, check that `bun` and the script exist; if not, follow the same step by hand as the reference describes. Run them from the repo root: `bun .claude/skills/local-tasks/scripts/<name>.ts` (adjust the path to where the skill is installed). See `scripts/README.md`.
+`scripts/` holds TypeScript scripts that make the mechanical parts deterministic: `task-next.ts` (frontier, blocked, fog review as JSON), `task-preflight.ts`, `pr-gate.ts` (merge verdict), `usage-gate.ts` and `statusline.ts` (plan usage), `task-loop.ts` (unattended runs). They are accelerators, not requirements. Before using one, check that `node` (22.18 or later) or `bun` and the script exist (with only `bun`, use it in place of `node`); if not, follow the same step by hand as the reference describes. Run them from the repo root: `node .claude/skills/local-tasks/scripts/<name>.ts` (adjust the path to where the skill is installed). See `scripts/README.md`.
 
 ## Weaker implementer
 

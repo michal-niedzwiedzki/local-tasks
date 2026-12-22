@@ -1,0 +1,30 @@
+---
+# Example settings for the local-tasks skill.
+# Copy to docs/tasks/CONFIG.md in your project and keep only what you need.
+# Every key is optional, and unknown keys are ignored.
+
+# The repo's main branch.
+# Default: detected from origin/HEAD, else "main".
+default_branch: master
+
+# Command that must pass before a change is finished.
+# Default: "" (the agent finds the project's own check).
+check_cmd: "npm run check"
+
+# Command to run after pulling new commits.
+# Default: "" (nothing runs).
+install_cmd: "npm install"
+
+# Review bot the merge gate waits for: none | coderabbit. Any other value is an error.
+# Default: none (every unresolved review thread blocks the merge).
+review_gate: coderabbit
+
+# CI checks the merge gate requires to have reported. Must be a list.
+# Default: [].
+required_checks: [check]
+---
+
+# Task settings
+
+The `local-tasks` skill and its scripts read the front matter above.
+Notes for people can go here, below it.
