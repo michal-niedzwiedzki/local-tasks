@@ -1,6 +1,8 @@
 // State of one continuous run (task-loop.ts), kept outside git so it survives context
 // compaction and restarts: tasks this run finished and tasks it gave up on.
 
+import { readTextIfExists, writeTextFile } from "./files.ts";
+
 export const RUN_STATE_PATH = ".claude/state/run.json";
 
 export type RunState = {
@@ -31,10 +33,9 @@ export function parseRunState(text: string | null, now: Date): RunState {
 }
 
 export async function readRunState(path = RUN_STATE_PATH): Promise<RunState> {
-  const file = Bun.file(path);
-  return parseRunState((await file.exists()) ? await file.text() : null, new Date());
+  return parseRunState(await readTextIfExists(path), new Date());
 }
 
 export async function writeRunState(state: RunState, path = RUN_STATE_PATH): Promise<void> {
-  await Bun.write(path, `${JSON.stringify(state, null, 2)}\n`);
+  await writeTextFile(path, `${JSON.stringify(state, null, 2)}\n`);
 }

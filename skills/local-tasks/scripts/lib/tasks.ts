@@ -2,6 +2,8 @@
 // Layout: docs/tasks/<ID>/task.md for open tasks, docs/tasks/archive/<ID>/task.md for finished
 // (done) and dropped (out-of-scope) ones. Id format: Z<n>-<ABBREV>, e.g. Z12-PAYOUT-ACCT.
 
+import { existsSync, readdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { parseFrontMatter } from "./front-matter.ts";
 
 export const STATUSES = [
@@ -255,18 +257,24 @@ export function reviewFog(tasks: TaskMeta[]): FogReport {
 
 export type LoadResult = { tasks: TaskMeta[]; errors: string[] };
 
+/** Names of the task folders in `dir` that hold a task.md; none when `dir` does not exist. */
+function taskFolders(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f !== "archive" && !f.startsWith(".") && existsSync(`${dir}/${f}/task.md`))
+    .sort();
+}
+
 /** Reads every task.md under `root` (open) and `root/archive` (finished or dropped). */
 export async function loadTasks(root = "docs/tasks"): Promise<LoadResult> {
   const tasks: TaskMeta[] = [];
   const errors: string[] = [];
   const seen = new Map<string, string>();
-  const patterns = [`${root}/*/task.md`, `${root}/archive/*/task.md`];
-  for (const pattern of patterns) {
-    for (const path of new Bun.Glob(pattern).scanSync(".")) {
-      const folder = path.split("/").at(-2);
-      if (folder === "archive") continue;
+  for (const dir of [root, `${root}/archive`]) {
+    for (const folder of taskFolders(dir)) {
+      const path = `${dir}/${folder}/task.md`;
       try {
-        const task = parseTask(await Bun.file(path).text());
+        const task = parseTask(await readFile(path, "utf8"));
         if (task.id !== folder) throw new Error(`id ${task.id} does not match folder "${folder}"`);
         const archived = path.includes("/archive/");
         if (archived && !["done", "out-of-scope"].includes(task.status))

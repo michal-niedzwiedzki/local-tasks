@@ -1,9 +1,13 @@
 import { describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   branchName,
   compareIds,
   findTaskBranch,
   isReady,
+  loadTasks,
   nextStep,
   parseId,
   parseTask,
@@ -224,5 +228,28 @@ describe("fog triggers", () => {
     expect(r.fired.map((f) => f.id)).toEqual(["Z3-FIRED"]);
     expect(r.waiting.map((f) => f.id)).toEqual(["Z4-WAIT"]);
     expect(r.judgment.map((f) => f.id)).toEqual(["Z5-JUDGE"]);
+  });
+});
+
+describe("loadTasks", () => {
+  test("a missing folder gives nothing", async () => {
+    const root = join(mkdtempSync(join(tmpdir(), "lt-")), "none");
+    expect(await loadTasks(root)).toEqual({ tasks: [], errors: [] });
+  });
+
+  test("reads open and archived tasks, skipping empty and hidden folders", async () => {
+    const root = mkdtempSync(join(tmpdir(), "lt-"));
+    const put = (folder: string, id: string, status: string) => {
+      mkdirSync(join(root, folder), { recursive: true });
+      const text = `---\nid: ${id}\ntype: chore\nstatus: ${status}\n---\n`;
+      writeFileSync(join(root, folder, "task.md"), text);
+    };
+    put("Z1-A", "Z1-A", "new");
+    put("archive/Z2-B", "Z2-B", "done");
+    put(".hidden", "Z9-H", "new");
+    mkdirSync(join(root, "Z3-C"));
+    const { tasks, errors } = await loadTasks(root);
+    expect(tasks.map((t) => t.id)).toEqual(["Z1-A", "Z2-B"]);
+    expect(errors).toEqual([]);
   });
 });
