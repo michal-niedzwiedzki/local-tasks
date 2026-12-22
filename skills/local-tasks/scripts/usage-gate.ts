@@ -1,8 +1,10 @@
 // Usage gate for continuous task runs: prints a JSON decision based on the snapshot written by
 // statusline.ts.
-// Usage: bun <skill>/scripts/usage-gate.ts [--threshold 80] [--wait]
+// Usage: node <skill>/scripts/usage-gate.ts [--threshold 80] [--wait]
 // --wait sleeps until the 5-hour window resets and checks again (run it in the background).
 // Exit code: 0 proceed, 3 wait (without --wait), 4 unknown (no fresh snapshot; callers proceed).
+import { setTimeout as sleep } from "node:timers/promises";
+import { readTextIfExists } from "./lib/files.ts";
 import { evaluateUsage, usageSnapshotPath, type UsageSnapshot } from "./lib/usage.ts";
 
 const args = process.argv.slice(2);
@@ -15,10 +17,10 @@ if (threshold !== undefined && !(threshold > 0 && threshold <= 100)) {
 const wait = args.includes("--wait");
 
 async function readSnapshot(): Promise<UsageSnapshot | null> {
-  const file = Bun.file(usageSnapshotPath());
-  if (!(await file.exists())) return null;
+  const text = await readTextIfExists(usageSnapshotPath());
+  if (text === null) return null;
   try {
-    return (await file.json()) as UsageSnapshot;
+    return JSON.parse(text) as UsageSnapshot;
   } catch {
     return null;
   }
@@ -31,5 +33,5 @@ for (;;) {
   if (decision.action === "unknown") process.exit(4);
   if (!wait) process.exit(3);
   // One minute past the reset, so the next status line refresh can report the new window.
-  await Bun.sleep(Math.max(Date.parse(decision.until) - Date.now(), 0) + 60_000);
+  await sleep(Math.max(Date.parse(decision.until) - Date.now(), 0) + 60_000);
 }

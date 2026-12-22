@@ -1,14 +1,14 @@
 // Prints the merge verdict of a PR as JSON (see lib/pr-gate.ts). The review bot and the required
 // CI checks come from docs/tasks/CONFIG.md (review_gate, required_checks).
-// Usage: bun <skill>/scripts/pr-gate.ts [<pr number or branch>]   (default: the current branch)
+// Usage: node <skill>/scripts/pr-gate.ts [<pr number or branch>]   (default: the current branch)
 // Exit code: 0 merge, 1 fix, 2 wait, 3 already merged, 4 closed.
-import { $ } from "bun";
 import { loadConfig, reviewGateOf } from "./lib/config.ts";
 import { evaluatePrGate, openThreads, type Check, type PrData, type Thread } from "./lib/pr-gate.ts";
+import { capture } from "./lib/proc.ts";
 
 const config = await loadConfig();
 const review = reviewGateOf(config);
-const target = process.argv[2] ?? (await $`git rev-parse --abbrev-ref HEAD`.text()).trim();
+const target = process.argv[2] ?? (await capture("git", ["rev-parse", "--abbrev-ref", "HEAD"])).trim();
 
 type ViewJson = {
   number: number;
@@ -29,8 +29,16 @@ type ViewJson = {
 };
 
 const view =
-  (await $`gh pr view ${target} --json number,state,isDraft,mergeable,headRefOid,commits,reviews,statusCheckRollup`.json()) as ViewJson;
-const repo = (await $`gh repo view --json owner,name`.json()) as {
+  JSON.parse(
+    await capture("gh", [
+      "pr",
+      "view",
+      target,
+      "--json",
+      "number,state,isDraft,mergeable,headRefOid,commits,reviews,statusCheckRollup",
+    ]),
+  ) as ViewJson;
+const repo = JSON.parse(await capture("gh", ["repo", "view", "--json", "owner,name"])) as {
   owner: { login: string };
   name: string;
 };
@@ -40,7 +48,20 @@ const threadsQuery = `query($owner: String!, $name: String!, $number: Int!) {
     reviewThreads(first: 100) { pageInfo { hasNextPage } nodes { isResolved isOutdated
       comments(first: 100) { pageInfo { hasNextPage } nodes { url author { login } } } } } } } }`;
 const threadsJson =
-  (await $`gh api graphql -f query=${threadsQuery} -f owner=${repo.owner.login} -f name=${repo.name} -F number=${view.number}`.json()) as {
+  JSON.parse(
+    await capture("gh", [
+      "api",
+      "graphql",
+      "-f",
+      `query=${threadsQuery}`,
+      "-f",
+      `owner=${repo.owner.login}`,
+      "-f",
+      `name=${repo.name}`,
+      "-F",
+      `number=${view.number}`,
+    ]),
+  ) as {
     data: {
       repository: {
         pullRequest: {
@@ -92,4 +113,4 @@ const result = evaluatePrGate(pr, config.requiredChecks, new Date(), review);
 const open = openThreads(threads, review).map((t) => t.url);
 console.log(JSON.stringify({ pr: view.number, ...result, openThreads: open }, null, 2));
 const codes = { merge: 0, fix: 1, wait: 2, merged: 3, closed: 4 } as const;
-process.exit(codes[result.verdict]);
+process.exitCode = codes[result.verdict];
