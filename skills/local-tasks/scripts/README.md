@@ -1,8 +1,8 @@
 # Optional scripts
 
-The skill works without these. They make the mechanical parts deterministic and are what unattended runs need. Requirements: [Bun](https://bun.sh) (the scripts use `Bun.YAML`, `Bun.Glob` and `Bun.spawn`) and, for the GitHub ones, an authenticated `gh`.
+The skill works without these. They make the mechanical parts deterministic and are what unattended runs need. Requirements: [Node](https://nodejs.org) 22.18 or later, or [Bun](https://bun.sh), and, for the GitHub ones, an authenticated `gh`.
 
-Run everything from the repo root. Examples assume the skill is installed at `.claude/skills/local-tasks`.
+Run everything from the repo root with `node` (with only Bun, write `bun` wherever these examples say `node`). Examples assume the skill is installed at `.claude/skills/local-tasks`.
 
 | Script | What it does |
 | --- | --- |
@@ -15,16 +15,16 @@ Run everything from the repo root. Examples assume the skill is installed at `.c
 
 ## Setup
 
-1. Settings come from `docs/tasks/CONFIG.md` (see `assets/CONFIG.md`).
+1. Settings come from `docs/tasks/CONFIG.md` (see `assets/CONFIG.md.example`). Its front matter, and that of task files, supports flat `key: value` lines, quoted or bare strings, one-line `[lists]` and comments; nesting and block lists are errors.
 2. Allow the scripts without prompts in `.claude/settings.json`:
-   `"permissions": { "allow": ["Bash(bun .claude/skills/local-tasks/scripts/*)"] }`
+   `"permissions": { "allow": ["Bash(node .claude/skills/local-tasks/scripts/*)"] }`
 3. For the usage gate, use the status line:
-   `"statusLine": { "type": "command", "command": "bun \"$CLAUDE_PROJECT_DIR\"/.claude/skills/local-tasks/scripts/statusline.ts" }`
+   `"statusLine": { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/skills/local-tasks/scripts/statusline.ts" }`
 4. Add `.claude/state/` to `.gitignore` (loop state and logs).
 
 ## Tests
 
-`bun test` in this folder (needs `@types/bun` only for type checking; add it where you keep the repo's dev dependencies, or run `bunx tsc --noEmit -p tsconfig.json` from a scratch copy).
+The tests need Bun: `bun test` in this folder. To also run the scripts under real Node, use `NODE_BIN=/path/to/node bun test`. Type checking needs `@types/bun`: add it where you keep the repo's dev dependencies, or run `bunx tsc --noEmit -p tsconfig.json` from a scratch copy.
 
 ## Extending
 

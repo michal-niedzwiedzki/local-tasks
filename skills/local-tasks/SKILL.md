@@ -1,6 +1,6 @@
 ---
 name: local-tasks
-description: Local, file-based task tracking and wayfinding for a git repo. Tasks, decision tickets, fog (not yet specifiable) and maps live as Markdown with YAML front matter in docs/tasks/, one folder per task. Use whenever the user wants to track, plan, discuss, specify or implement work in a repository, mentions a task id such as Z12-PAYOUT-ACCT, says backlog, todo, ticket, "what's next", "open questions", "chart/map this effort", "park this for later", or invokes /local-tasks (create, map, list, fog, review, discuss, spec, impl, next). Use it even when the user never says "task" but is trying to keep track of growing work, decisions still to be made, or things deliberately postponed.
+description: Local, file-based task tracking and wayfinding for a git repo. Tasks, decision tickets, fog (not yet specifiable) and maps live as Markdown with YAML front matter in docs/tasks/, one folder per task. Use whenever the user wants to track, plan, discuss, specify or implement work in a repository, mentions a task id such as Z12-PAYOUT-ACCT, says backlog, todo, ticket, "what's next", "open questions", "chart/map this effort", "park this for later", or invokes /local-tasks (init, create, map, list, fog, review, discuss, spec, impl, next). Use it even when the user never says "task" but is trying to keep track of growing work, decisions still to be made, or things deliberately postponed.
 ---
 
 # Local tasks
@@ -15,6 +15,7 @@ Files are the source of truth because every agent, worktree and human can read t
 
 | Subcommand | Reference | Purpose |
 | --- | --- | --- |
+| `init` | `references/init.md` | ask about the settings and write `docs/tasks/CONFIG.md` |
 | `create` | `references/create.md` | create a task (work, decision or fog) from the conversation |
 | `map` | `references/map.md` | chart an effort, work through its decisions, hand off |
 | `list` | `references/list.md` | generated overview: frontier, blocked, fog, maps, decisions so far |
@@ -25,7 +26,7 @@ Files are the source of truth because every agent, worktree and human can read t
 | `impl` | `references/impl.md` | plan, build, open a PR, iterate until merged, archive |
 | `next` | `references/next.md` | propose (or with `--solo` start) the next tasks |
 
-Shared references, read when they apply: `references/git.md` (preflight, commits, branches, merge gate), `references/flags.md` (`--solo`, `--non-stop`; read it whenever a flag is present), `assets/templates.md` (task bodies), `assets/CONFIG.md` (repo settings template).
+Shared references, read when they apply: `references/git.md` (preflight, commits, branches, merge gate), `references/flags.md` (`--solo`, `--non-stop`; read it whenever a flag is present), `assets/templates.md` (task bodies), `assets/CONFIG.md.example` (repo settings template).
 
 ## Layout and ids
 
@@ -68,7 +69,7 @@ blocked: "needs a user decision: ..."     # optional: must not be picked automat
 ---
 ```
 
-Add optional keys the moment they have a value, never earlier. Key order is free. `spec` and `plan` have no keys: the files `spec.md` and `plan.md` in the folder are the record. A `claim` key is reserved for a future lease (agent, worktree, expiry); ignore it if present. Lists use `[a, b]` form. The front matter must be valid YAML; a malformed one makes the task invisible to the scripts.
+Add optional keys the moment they have a value, never earlier. Key order is free. `spec` and `plan` have no keys: the files `spec.md` and `plan.md` in the folder are the record. A `claim` key is reserved for a future lease (agent, worktree, expiry); ignore it if present. Lists use `[a, b]` form. The front matter must be valid YAML, limited to one `key: value` per line (no block lists, multi-line values or nesting); a malformed one makes the task invisible to the scripts.
 
 ## Kinds
 
@@ -107,7 +108,7 @@ Dropped work stays visible as `out-of-scope` with a reason, so nobody proposes i
 
 ## Settings
 
-`docs/tasks/CONFIG.md` front matter holds repo-specific settings; every key is optional (template in `assets/CONFIG.md`): `default_branch` (default: from origin/HEAD, else `main`), `check_cmd` (the command to run before finishing, for example `bun run check`; if empty, find the project's own check), `install_cmd` (after pulling), `review_gate` (`none` or `coderabbit`), `required_checks` (CI checks the merge gate waits for). Read it at the start of every subcommand.
+`docs/tasks/CONFIG.md` front matter holds repo-specific settings; every key is optional (template in `assets/CONFIG.md.example`): `default_branch` (default: from origin/HEAD, else `main`), `check_cmd` (the command to run before finishing, for example `npm run check`; if empty, find the project's own check), `install_cmd` (after pulling), `review_gate` (`none` or `coderabbit`), `required_checks` (CI checks the merge gate waits for). Read it at the start of every subcommand. `init` creates it.
 
 ## Rules for every subcommand
 
@@ -121,7 +122,7 @@ Dropped work stays visible as `out-of-scope` with a reason, so nobody proposes i
 
 ## Optional scripts
 
-`scripts/` holds Bun scripts that make the mechanical parts deterministic: `task-next.ts` (frontier, blocked, fog review as JSON), `task-preflight.ts`, `pr-gate.ts` (merge verdict), `usage-gate.ts` and `statusline.ts` (plan usage), `task-loop.ts` (unattended runs). They are accelerators, not requirements. Before using one, check that `bun` and the script exist; if not, follow the same step by hand as the reference describes. Run them from the repo root: `bun .claude/skills/local-tasks/scripts/<name>.ts` (adjust the path to where the skill is installed). See `scripts/README.md`.
+`scripts/` holds TypeScript scripts that make the mechanical parts deterministic: `task-next.ts` (frontier, blocked, fog review as JSON), `task-preflight.ts`, `pr-gate.ts` (merge verdict), `usage-gate.ts` and `statusline.ts` (plan usage), `task-loop.ts` (unattended runs). They are accelerators, not requirements. Before using one, check that `node` (22.18 or later) or `bun` and the script exist (with only `bun`, use it in place of `node`); if not, follow the same step by hand as the reference describes. Run them from the repo root: `node .claude/skills/local-tasks/scripts/<name>.ts` (adjust the path to where the skill is installed). See `scripts/README.md`.
 
 ## Weaker implementer
 

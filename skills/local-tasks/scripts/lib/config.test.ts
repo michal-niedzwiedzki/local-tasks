@@ -28,3 +28,11 @@ describe("parseConfig", () => {
     expect(() => parseConfig("---\nrequired_checks: check\n---")).toThrow("required_checks");
   });
 });
+
+test("a map is not a list of checks", () => {
+  expect(() => parseConfig("---\nrequired_checks: {check}\n---")).toThrow("required_checks");
+});
+
+test("errors name the line of the file", () => {
+  expect(() => parseConfig("---\nrequired_checks:\n  - a\n---")).toThrow("line 3");
+});
