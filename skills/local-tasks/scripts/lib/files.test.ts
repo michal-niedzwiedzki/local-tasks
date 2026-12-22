@@ -10,3 +10,9 @@ test("writes into folders that do not exist yet, and reads a missing file as nul
   await writeTextFile(path, "{}\n");
   expect(await readTextIfExists(path)).toBe("{}\n");
 });
+
+test("drops a byte order mark, which would hide the front matter", async () => {
+  const path = join(mkdtempSync(join(tmpdir(), "lt-")), "CONFIG.md");
+  await writeTextFile(path, "\uFEFF---\n");
+  expect(await readTextIfExists(path)).toBe("---\n");
+});

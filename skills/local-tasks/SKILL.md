@@ -68,7 +68,7 @@ blocked: "needs a user decision: ..."     # optional: must not be picked automat
 ---
 ```
 
-Add optional keys the moment they have a value, never earlier. Key order is free. `spec` and `plan` have no keys: the files `spec.md` and `plan.md` in the folder are the record. A `claim` key is reserved for a future lease (agent, worktree, expiry); ignore it if present. Lists use `[a, b]` form. The front matter must be valid YAML; a malformed one makes the task invisible to the scripts.
+Add optional keys the moment they have a value, never earlier. Key order is free. `spec` and `plan` have no keys: the files `spec.md` and `plan.md` in the folder are the record. A `claim` key is reserved for a future lease (agent, worktree, expiry); ignore it if present. Lists use `[a, b]` form. The front matter must be valid YAML, limited to one `key: value` per line (no block lists, multi-line values or nesting); a malformed one makes the task invisible to the scripts.
 
 ## Kinds
 

@@ -29,7 +29,7 @@ Then, in Claude Code, try `/local-tasks list`. Optionally copy `skills/local-tas
 
 ## Status
 
-The scripts have 80 tests (`cd skills/local-tasks/scripts && bun test`) and were exercised against a fixture repo. The subcommand instructions have been checked for `create`; `map`, `discuss` and `impl` have not yet been run end to end. Treat it as a first version.
+The scripts have 86 tests (`cd skills/local-tasks/scripts && bun test`) and were exercised against a fixture repo. The subcommand instructions have been checked for `create`; `map`, `discuss` and `impl` have not yet been run end to end. Treat it as a first version.
 
 ## Origin
 

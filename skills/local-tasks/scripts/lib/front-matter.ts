@@ -1,7 +1,8 @@
 // Parses the small YAML subset the local-tasks skill writes: flat `key: value` lines, quoted or
 // bare strings, one-line [lists] and comments. Anything else is an error, never a silent misread.
 
-export type FrontMatter = Record<string, string | string[] | null>;
+export type Value = string | string[] | Record<string, never> | null;
+export type FrontMatter = Record<string, Value>;
 
 const QUOTED = /^("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')/;
 const COMMENT_OR_END = /^(\s+#.*|\s*)$/;
@@ -14,7 +15,7 @@ function unquote(token: string): string {
 
 /** A bare (unquoted) scalar, already trimmed and without its comment. */
 function bare(value: string): string | null {
-  if (value === "" || value === "null" || value === "~") return null;
+  if (/^(|~|null|Null|NULL|false|False|FALSE)$/.test(value)) return null;
   if (/^[|>&*!%@`\[\]{}"']/.test(value)) throw new Error(`unsupported value "${value}"`);
   if (/^- |^-$|:(\s|$)/.test(value)) throw new Error(`quote this value: ${value}`);
   return value;
@@ -28,6 +29,7 @@ function list(source: string): string[] {
     const token = quoted ?? rest.match(/^[^,\]]*/)![0];
     const item = quoted ? unquote(quoted) : bare(token.trim());
     if (item === null) throw new Error("empty or unterminated list");
+    if (!quoted && /\s#/.test(item)) throw new Error("comment inside a list");
     items.push(item);
     rest = rest.slice(token.length).trimStart();
     if (rest.startsWith(",")) rest = rest.slice(1).trimStart();
@@ -37,14 +39,15 @@ function list(source: string): string[] {
   return items;
 }
 
-function parseValue(raw: string): string | string[] | null {
+function parseValue(raw: string): Value {
   const value = raw.trim();
   if (value.startsWith("#")) return null;
   if (value.startsWith("[")) return list(value);
   if (value.startsWith("{")) {
-    // Only unknown keys use maps; a one-line one is ignored.
+    // Only unknown keys may hold a map. Its content is not read, but it must not look empty:
+    // a map where a list belongs has to fail the caller's list check.
     if (!/\}(\s+#.*)?$/.test(value)) throw new Error("unterminated map");
-    return null;
+    return {};
   }
   if (value.startsWith('"') || value.startsWith("'")) {
     const token = value.match(QUOTED)?.[1];
@@ -55,8 +58,9 @@ function parseValue(raw: string): string | string[] | null {
   return bare(value.replace(/\s+#.*$/, ""));
 }
 
-export function parseFrontMatter(source: string): FrontMatter {
-  const result = new Map<string, string | string[] | null>();
+/** `firstLine` is the number error messages give the first line of `source`. */
+export function parseFrontMatter(source: string, firstLine = 1): FrontMatter {
+  const result = new Map<string, Value>();
   for (const [i, line] of source.split(/\r?\n/).entries()) {
     if (/^\s*(#.*)?$/.test(line)) continue;
     try {
@@ -66,7 +70,7 @@ export function parseFrontMatter(source: string): FrontMatter {
       if (result.has(key)) throw new Error(`duplicate key "${key}"`);
       result.set(key, parseValue(m[2] ?? ""));
     } catch (e) {
-      throw new Error(`line ${i + 1}: ${(e as Error).message}`);
+      throw new Error(`line ${i + firstLine}: ${(e as Error).message}`);
     }
   }
   return Object.fromEntries(result);

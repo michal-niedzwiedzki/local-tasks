@@ -3,7 +3,7 @@
 // (done) and dropped (out-of-scope) ones. Id format: Z<n>-<ABBREV>, e.g. Z12-PAYOUT-ACCT.
 
 import { existsSync, readdirSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readTextIfExists } from "./files.ts";
 import { parseFrontMatter } from "./front-matter.ts";
 
 export const STATUSES = [
@@ -87,7 +87,7 @@ export function parseTask(text: string): TaskMeta {
   if (!match?.[1]) throw new Error("missing front matter");
   let f: Record<string, unknown>;
   try {
-    f = parseFrontMatter(match[1]);
+    f = parseFrontMatter(match[1], 2);
   } catch (e) {
     throw new Error(
       `front matter is not valid YAML (quote free-text values): ${(e as Error).message}`,
@@ -274,7 +274,7 @@ export async function loadTasks(root = "docs/tasks"): Promise<LoadResult> {
     for (const folder of taskFolders(dir)) {
       const path = `${dir}/${folder}/task.md`;
       try {
-        const task = parseTask(await readFile(path, "utf8"));
+        const task = parseTask((await readTextIfExists(path)) ?? "");
         if (task.id !== folder) throw new Error(`id ${task.id} does not match folder "${folder}"`);
         const archived = path.includes("/archive/");
         if (archived && !["done", "out-of-scope"].includes(task.status))

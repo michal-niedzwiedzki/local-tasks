@@ -30,7 +30,7 @@ describe("parseFrontMatter", () => {
       required_checks: [],
       install_cmd: null,
       other: null,
-      models: null,
+      models: {},
       flag: "true",
     });
   });
@@ -50,5 +50,20 @@ describe("parseFrontMatter", () => {
     ["id: a\nid: b", "line 2"],
   ])("rejects %j", (source, where) => {
     expect(() => parseFrontMatter(source)).toThrow(where);
+  });
+});
+
+describe("review findings", () => {
+  test("bare false and Null mean no value, as in YAML", () => {
+    expect(parseFrontMatter("a: false\nb: False\nc: Null\nd: NULL")).toEqual({
+      a: null,
+      b: null,
+      c: null,
+      d: null,
+    });
+  });
+
+  test("rejects a comment inside a list", () => {
+    expect(() => parseFrontMatter("required_checks: [a, b # c]")).toThrow("line 1");
   });
 });

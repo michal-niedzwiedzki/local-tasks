@@ -36,7 +36,7 @@ export function parseConfig(source: string | null): Config {
   if (!match?.[1]) return { ...DEFAULT_CONFIG };
   let f: FrontMatter;
   try {
-    f = parseFrontMatter(match[1]);
+    f = parseFrontMatter(match[1], 2);
   } catch (e) {
     throw new Error(`CONFIG.md: ${(e as Error).message}`);
   }

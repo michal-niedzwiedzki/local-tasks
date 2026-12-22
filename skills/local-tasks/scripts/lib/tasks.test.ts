@@ -253,3 +253,9 @@ describe("loadTasks", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test("a map is not a list of dependencies, and errors name the line of the file", () => {
+  const head = "---\nid: Z1-A\ntype: chore\nstatus: new\n";
+  expect(() => parseTask(`${head}depends_on: {Z1-B}\n---\n`)).toThrow("depends_on");
+  expect(() => parseTask(`${head}depends_on:\n- Z1-B\n---\n`)).toThrow("line 6");
+});
