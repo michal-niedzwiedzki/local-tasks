@@ -2,6 +2,8 @@
 // Layout: docs/tasks/<ID>/task.md for open tasks, docs/tasks/archive/<ID>/task.md for finished
 // (done) and dropped (out-of-scope) ones. Id format: Z<n>-<ABBREV>, e.g. Z12-PAYOUT-ACCT.
 
+import { parseFrontMatter } from "./front-matter.ts";
+
 export const STATUSES = [
   "fog",
   "new",
@@ -83,7 +85,7 @@ export function parseTask(text: string): TaskMeta {
   if (!match?.[1]) throw new Error("missing front matter");
   let f: Record<string, unknown>;
   try {
-    f = (Bun.YAML.parse(match[1]) ?? {}) as Record<string, unknown>;
+    f = parseFrontMatter(match[1]);
   } catch (e) {
     throw new Error(
       `front matter is not valid YAML (quote free-text values): ${(e as Error).message}`,

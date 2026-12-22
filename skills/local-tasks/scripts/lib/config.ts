@@ -1,5 +1,6 @@
 // Repo settings of the local-tasks skill: front matter of docs/tasks/CONFIG.md. Every key is
 // optional; the defaults below apply to missing ones. Unknown keys are ignored.
+import { parseFrontMatter, type FrontMatter } from "./front-matter.ts";
 import { CODERABBIT, NO_BOT, type ReviewGate } from "./pr-gate.ts";
 
 export const CONFIG_PATH = "docs/tasks/CONFIG.md";
@@ -32,7 +33,12 @@ export function parseConfig(source: string | null): Config {
   if (!source) return { ...DEFAULT_CONFIG };
   const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!match?.[1]) return { ...DEFAULT_CONFIG };
-  const f = (Bun.YAML.parse(match[1]) ?? {}) as Record<string, unknown>;
+  let f: FrontMatter;
+  try {
+    f = parseFrontMatter(match[1]);
+  } catch (e) {
+    throw new Error(`CONFIG.md: ${(e as Error).message}`);
+  }
   const gate = text(f.review_gate) || DEFAULT_CONFIG.reviewGate;
   if (gate !== "none" && gate !== "coderabbit")
     throw new Error(`CONFIG.md: review_gate must be none or coderabbit, got "${gate}"`);
