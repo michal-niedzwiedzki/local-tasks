@@ -25,7 +25,7 @@ or, with the skills CLI (same mechanism other skill repos use; not yet tried on 
 npx skills add https://github.com/michal-niedzwiedzki/local-tasks --skill local-tasks
 ```
 
-Then, in Claude Code, try `/local-tasks list`. Optionally copy `skills/local-tasks/assets/CONFIG.md` to `docs/tasks/CONFIG.md` and set your check command and review gate. The scripts need [Node](https://nodejs.org) 22.18 or later, or [Bun](https://bun.sh); see `skills/local-tasks/scripts/README.md` for permissions and status-line setup.
+Then, in Claude Code, try `/local-tasks list`. Optionally copy [`CONFIG.md.example`](skills/local-tasks/assets/CONFIG.md.example) to `docs/tasks/CONFIG.md` and set your check command and review gate. The scripts need [Node](https://nodejs.org) 22.18 or later, or [Bun](https://bun.sh); see `skills/local-tasks/scripts/README.md` for permissions and status-line setup.
 
 ## Status
 

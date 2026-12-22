@@ -25,7 +25,7 @@ Files are the source of truth because every agent, worktree and human can read t
 | `impl` | `references/impl.md` | plan, build, open a PR, iterate until merged, archive |
 | `next` | `references/next.md` | propose (or with `--solo` start) the next tasks |
 
-Shared references, read when they apply: `references/git.md` (preflight, commits, branches, merge gate), `references/flags.md` (`--solo`, `--non-stop`; read it whenever a flag is present), `assets/templates.md` (task bodies), `assets/CONFIG.md` (repo settings template).
+Shared references, read when they apply: `references/git.md` (preflight, commits, branches, merge gate), `references/flags.md` (`--solo`, `--non-stop`; read it whenever a flag is present), `assets/templates.md` (task bodies), `assets/CONFIG.md.example` (repo settings template).
 
 ## Layout and ids
 
@@ -107,7 +107,7 @@ Dropped work stays visible as `out-of-scope` with a reason, so nobody proposes i
 
 ## Settings
 
-`docs/tasks/CONFIG.md` front matter holds repo-specific settings; every key is optional (template in `assets/CONFIG.md`): `default_branch` (default: from origin/HEAD, else `main`), `check_cmd` (the command to run before finishing, for example `npm run check`; if empty, find the project's own check), `install_cmd` (after pulling), `review_gate` (`none` or `coderabbit`), `required_checks` (CI checks the merge gate waits for). Read it at the start of every subcommand.
+`docs/tasks/CONFIG.md` front matter holds repo-specific settings; every key is optional (template in `assets/CONFIG.md.example`): `default_branch` (default: from origin/HEAD, else `main`), `check_cmd` (the command to run before finishing, for example `npm run check`; if empty, find the project's own check), `install_cmd` (after pulling), `review_gate` (`none` or `coderabbit`), `required_checks` (CI checks the merge gate waits for). Read it at the start of every subcommand.
 
 ## Rules for every subcommand
 

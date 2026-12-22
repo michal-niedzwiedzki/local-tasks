@@ -15,7 +15,7 @@ Run everything from the repo root with `node` (with only Bun, write `bun` wherev
 
 ## Setup
 
-1. Settings come from `docs/tasks/CONFIG.md` (see `assets/CONFIG.md`). Its front matter, and that of task files, supports flat `key: value` lines, quoted or bare strings, one-line `[lists]` and comments; nesting and block lists are errors.
+1. Settings come from `docs/tasks/CONFIG.md` (see `assets/CONFIG.md.example`). Its front matter, and that of task files, supports flat `key: value` lines, quoted or bare strings, one-line `[lists]` and comments; nesting and block lists are errors.
 2. Allow the scripts without prompts in `.claude/settings.json`:
    `"permissions": { "allow": ["Bash(node .claude/skills/local-tasks/scripts/*)"] }`
 3. For the usage gate, use the status line:
